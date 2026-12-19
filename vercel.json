@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "rewrites": [
+    { "source": "/api/diagnose", "destination": "/api/diagnose.py" },
+    { "source": "/(.*)", "destination": "/public/$1" }
+  ]
+}

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>블리스스토리 블로그 진단</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+<style>
+  :root {
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #6B7078;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --green: #16A34A;
+    --green-bg: rgb(22 163 74 / .10);
+    --amber: #D97706;
+    --blue: #2563EB;
+    --blue-bg: rgb(37 99 235 / .10);
+    --red: #DC2626;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #4ADE80;
+      --green-bg: rgb(74 222 128 / .14);
+      --amber: #FBBF24;
+      --blue: #60A5FA;
+      --blue-bg: rgb(96 165 250 / .14);
+      --red: #F87171;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, -apple-system, sans-serif;
+    font-variant-numeric: tabular-nums;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding: 20px 16px 40px;
+  }
+  .wrap {
+    max-width: 720px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 20px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  h2 {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .sub {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .form-col {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    margin-bottom: 6px;
+  }
+  input[type="text"], input[type="url"] {
+    appearance: none;
+    width: 100%;
+    height: 46px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+  }
+  input:focus { box-shadow: 0 0 0 2px var(--key); }
+  input::placeholder { color: var(--faint); }
+  .row-actions {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .btn {
+    appearance: none;
+    border: none;
+    border-radius: 12px;
+    min-height: 44px;
+    padding: 0 18px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 120ms ease-out, opacity 120ms ease-out;
+  }
+  .btn:active { transform: scale(.97); }
+  .btn-primary {
+    background: var(--key);
+    color: var(--on-key);
+    flex: 1 1 auto;
+  }
+  .btn-primary[disabled] { opacity: .5; cursor: default; }
+  .btn-chip {
+    background: var(--fill);
+    color: var(--text);
+    min-height: 36px;
+    padding: 0 12px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .btn-soft {
+    background: var(--fill);
+    color: var(--text);
+    flex: 1 1 140px;
+  }
+  .err {
+    margin-top: 10px;
+    font-size: 13px;
+    color: var(--red);
+    line-height: 1.45;
+  }
+  .hidden { display: none !important; }
+  .blog-name {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0;
+  }
+  .blog-meta {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+  .blog-meta a { color: var(--quiet); text-underline-offset: 2px; }
+  .summary-box {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--fill);
+    font-size: 14px;
+    line-height: 1.55;
+    font-weight: 500;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 12px;
+  }
+  .stat {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .stat-label { font-size: 11px; color: var(--quiet); }
+  .stat-val {
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  .kw-list { display: flex; flex-direction: column; gap: 8px; }
+  .kw-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--fill);
+  }
+  .kw-left { min-width: 0; flex: 1; }
+  .kw-name { font-size: 14px; font-weight: 600; }
+  .kw-link {
+    display: inline-block;
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--quiet);
+    text-decoration: none;
+  }
+  .badge {
+    flex-shrink: 0;
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .badge-top { background: var(--green-bg); color: var(--green); }
+  .badge-mid { background: var(--blue-bg); color: var(--blue); }
+  .badge-out { background: var(--card); color: var(--quiet); }
+  .pt-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .pt-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+  .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+  .dot-green { background: var(--green); }
+  .dot-amber { background: var(--amber); }
+  .post-list { display: flex; flex-direction: column; gap: 8px; }
+  .post-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--fill);
+    text-decoration: none;
+    color: var(--text);
+  }
+  .post-title {
+    font-size: 13px;
+    font-weight: 500;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .post-date { flex-shrink: 0; font-size: 12px; color: var(--quiet); }
+  .cta-card { display: flex; flex-direction: column; gap: 10px; }
+  .cta-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <section class="card">
+    <h1>블리스스토리 블로그 진단</h1>
+    <p class="sub">네이버 블로그 링크를 넣으면 최근 발행 현황과 주요 키워드 실제 검색 순위, 잘하고 있는 점과 보완할 점을 한 페이지로 정리해 드립니다.</p>
+
+    <div class="form-col">
+      <div>
+        <label for="blogUrl">네이버 블로그 주소 또는 아이디</label>
+        <input id="blogUrl" type="url" placeholder="예: https://m.blog.naver.com/karaclass422" autocomplete="off">
+      </div>
+      <div>
+        <label for="keywordsInput">확인할 주요 키워드 (선택 · 쉼표로 구분, 비우면 최근 글에서 자동 추출)</label>
+        <input id="keywordsInput" type="text" placeholder="예: 업사이클링 출강, 커피박 보드게임, 기업 ESG 출강" autocomplete="off">
+      </div>
+      <div class="row-actions">
+        <button id="submitBtn" class="btn btn-primary" type="button">실측 진단하기</button>
+        <button class="btn btn-chip" type="button" data-sample="karaclass422" data-kw="업사이클링 출강, 업사이클링 강사, 커피박 보드게임, 기업 ESG 출강">예시 · 카라클래스</button>
+        <button class="btn btn-chip" type="button" data-sample="bomda_" data-kw="업사이클링 교육, 업사이클링 출강, 양말목 공예, 환경교육 강사">예시 · 봄다</button>
+      </div>
+      <p id="errMsg" class="err hidden"></p>
+    </div>
+  </section>
+
+  <div id="reportArea" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+    <section class="card">
+      <h2 id="rTitle" class="blog-name"></h2>
+      <p id="rMeta" class="blog-meta"></p>
+      <div id="rSummary" class="summary-box"></div>
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">최근 발행일</div>
+          <div id="rLatest" class="stat-val">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">최근 30일 발행</div>
+          <div id="r30d" class="stat-val">-</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">평균 발행 간격</div>
+          <div id="rInterval" class="stat-val">-</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 id="kwHeading">주요 키워드 노출 순위 (네이버 블로그 탭)</h2>
+      <div id="rKeywords" class="kw-list"></div>
+    </section>
+
+    <section class="card">
+      <h2>잘하고 있는 점</h2>
+      <ul id="rStrengths" class="pt-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>보완해야 할 점</h2>
+      <ul id="rImprovements" class="pt-list"></ul>
+    </section>
+
+    <section class="card">
+      <h2>최근 발행 글</h2>
+      <div id="rPosts" class="post-list"></div>
+    </section>
+
+    <section class="card cta-card">
+      <div>
+        <h2>블로그 대행 · 1:1 개선 상담</h2>
+        <p class="sub">진단 결과를 바탕으로 키워드 설계와 상위 노출 운영이 필요하시면 편하게 문의해 주세요.</p>
+      </div>
+      <div class="cta-btns">
+        <a class="btn btn-primary" href="tel:010-4122-1039">전화 문의 (010-4122-1039)</a>
+        <a class="btn btn-soft" href="https://open.kakao.com/o/seZ14eMf" target="_blank" rel="noopener">카카오톡 상담하기</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  const blogUrlEl = document.getElementById('blogUrl');
+  const keywordsEl = document.getElementById('keywordsInput');
+  const submitBtn = document.getElementById('submitBtn');
+  const errMsg = document.getElementById('errMsg');
+  const reportArea = document.getElementById('reportArea');
+
+  function showError(msg) {
+    errMsg.textContent = msg || '';
+    errMsg.classList.toggle('hidden', !msg);
+  }
+
+  function renderReport(r) {
+    if (!r) return;
+    reportArea.classList.remove('hidden');
+    document.getElementById('rTitle').textContent = r.blog_title || r.blog_id;
+    const meta = document.getElementById('rMeta');
+    meta.innerHTML = '';
+    const link = document.createElement('a');
+    link.href = r.blog_url;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = r.blog_url;
+    meta.appendChild(link);
+    if (r.checked_at) {
+      meta.appendChild(document.createTextNode(' · ' + r.checked_at + ' 기준'));
+    }
+
+    document.getElementById('rSummary').textContent = r.summary || '';
+    document.getElementById('rLatest').textContent = r.latest_date
+      ? (r.days_since_last === 0 ? '오늘' : r.days_since_last + '일 전')
+      : '-';
+    document.getElementById('r30d').textContent = (r.recent_30d_count ?? '-') + '건';
+    document.getElementById('rInterval').textContent = r.avg_interval_days != null
+      ? r.avg_interval_days + '일'
+      : '-';
+
+    document.getElementById('kwHeading').textContent = r.auto_keywords
+      ? '자동 추출 키워드 노출 순위 (네이버 블로그 탭)'
+      : '주요 키워드 노출 순위 (네이버 블로그 탭)';
+
+    const kwList = document.getElementById('rKeywords');
+    kwList.innerHTML = '';
+    (r.keywords || []).forEach(function (k) {
+      const row = document.createElement('div');
+      row.className = 'kw-row';
+      const left = document.createElement('div');
+      left.className = 'kw-left';
+      const name = document.createElement('div');
+      name.className = 'kw-name';
+      name.textContent = k.keyword;
+      left.appendChild(name);
+      if (k.matched_url) {
+        const a = document.createElement('a');
+        a.className = 'kw-link';
+        a.href = k.matched_url;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        a.textContent = '노출 글 보기 ↗';
+        left.appendChild(a);
+      }
+      const badge = document.createElement('span');
+      badge.className = 'badge ' + (
+        k.rank != null && k.rank <= 5 ? 'badge-top' :
+        k.rank != null ? 'badge-mid' : 'badge-out'
+      );
+      badge.textContent = k.status;
+      row.appendChild(left);
+      row.appendChild(badge);
+      kwList.appendChild(row);
+    });
+
+    function fillPoints(elId, list, dotClass) {
+      const ul = document.getElementById(elId);
+      ul.innerHTML = '';
+      (list || []).forEach(function (text) {
+        const li = document.createElement('li');
+        li.className = 'pt-item';
+        const dot = document.createElement('span');
+        dot.className = 'dot ' + dotClass;
+        const span = document.createElement('span');
+        span.textContent = text;
+        li.appendChild(dot);
+        li.appendChild(span);
+        ul.appendChild(li);
+      });
+    }
+    fillPoints('rStrengths', r.strengths, 'dot-green');
+    fillPoints('rImprovements', r.improvements, 'dot-amber');
+
+    const postsEl = document.getElementById('rPosts');
+    postsEl.innerHTML = '';
+    (r.recent_posts || []).forEach(function (p) {
+      const a = document.createElement('a');
+      a.className = 'post-item';
+      a.href = p.link;
+      a.target = '_blank';
+      a.rel = 'noopener';
+      const t = document.createElement('span');
+      t.className = 'post-title';
+      t.textContent = p.title;
+      const d = document.createElement('span');
+      d.className = 'post-date';
+      d.textContent = p.date;
+      a.appendChild(t);
+      a.appendChild(d);
+      postsEl.appendChild(a);
+    });
+  }
+
+  async function runDiagnose() {
+    const blogUrl = blogUrlEl.value.trim();
+    const keywords = keywordsEl.value.trim();
+    if (!blogUrl) {
+      showError('네이버 블로그 주소 또는 아이디를 입력해 주세요.');
+      return;
+    }
+    showError('');
+    submitBtn.disabled = true;
+    submitBtn.textContent = '검색 순위 확인 중...';
+    try {
+      const res = await fetch('/api/diagnose', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ blog_url: blogUrl, keywords: keywords })
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        showError(data.error || '진단에 실패했습니다. 잠시 후 다시 시도해 주세요.');
+        return;
+      }
+      renderReport(data.report);
+    } catch (e) {
+      showError('서버와 연결하지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = '실측 진단하기';
+    }
+  }
+
+  submitBtn.addEventListener('click', runDiagnose);
+  blogUrlEl.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') runDiagnose();
+  });
+
+  document.querySelectorAll('[data-sample]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      blogUrlEl.value = 'https://m.blog.naver.com/' + btn.dataset.sample;
+      keywordsEl.value = btn.dataset.kw || '';
+      runDiagnose();
+    });
+  });
+})();
+</script>
+</body>
+</html>
